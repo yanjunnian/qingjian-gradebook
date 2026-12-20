@@ -1,0 +1,896 @@
+/* ==========================================================================
+   统计分析页：iOS 小组件式图表卡片（等级分布 / 各班平均分 / 分数段）
+   ========================================================================== */
+
+.page--analytics .page-head {
+  margin-bottom: 10px;
+}
+
+.scope-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 6px 14px 6px 8px;
+  color: var(--label-2);
+  font-size: 13px;
+  line-height: 1.5;
+  background-color: rgba(255, 255, 255, 0.56);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.4) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow:
+    0 5px 16px rgba(35, 55, 110, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.scope-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #41a8ff 0%, #007aff 55%, #0060cf 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 5px rgba(0, 102, 204, 0.22);
+}
+
+.scope-bar-label {
+  color: var(--label);
+  font-weight: 600;
+}
+
+.scope-bar-value strong {
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.chart-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 18px 20px;
+  background-color: rgba(255, 255, 255, 0.4);
+  background-image:
+    linear-gradient(116deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.13) 24%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.22) 100%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 54%, rgba(255, 255, 255, 0.28) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 20px;
+  box-shadow:
+    0 14px 36px rgba(35, 55, 110, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.chart-card::before {
+  content: '';
+  position: absolute;
+  top: -84px;
+  right: -52px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(0, 122, 255, 0.2) 0%, rgba(0, 122, 255, 0) 68%);
+}
+
+.chart-card--distribution::before {
+  background: radial-gradient(circle, rgba(52, 199, 89, 0.2) 0%, rgba(52, 199, 89, 0) 68%);
+}
+
+.chart-card--class::before {
+  background: radial-gradient(circle, rgba(0, 122, 255, 0.22) 0%, rgba(120, 90, 255, 0.1) 42%, rgba(0, 122, 255, 0) 70%);
+}
+
+.chart-card--bands::before {
+  top: -110px;
+  right: -40px;
+  width: 320px;
+  height: 230px;
+  background:
+    radial-gradient(circle at 32% 42%, rgba(255, 149, 0, 0.16) 0%, rgba(255, 149, 0, 0) 58%),
+    radial-gradient(circle at 70% 56%, rgba(0, 122, 255, 0.18) 0%, rgba(0, 122, 255, 0) 62%);
+}
+
+.chart-head,
+.chart-hint,
+.chart-visual {
+  position: relative;
+  z-index: 1;
+}
+
+.chart-card--distribution {
+  grid-column: span 5;
+}
+
+.chart-card--class {
+  grid-column: span 7;
+}
+
+.chart-card--bands {
+  grid-column: 1 / -1;
+}
+
+.chart-head {
+  margin-bottom: 14px;
+}
+
+.chart-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blue-tint);
+  color: #0059b8;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.chart-title {
+  margin-top: 8px;
+  color: var(--label);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.chart-desc {
+  margin-top: 4px;
+  color: var(--label-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chart-hint {
+  margin: -2px 0 12px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(0, 122, 255, 0.09);
+  border: 1px solid rgba(0, 122, 255, 0.12);
+  color: #0059b8;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.chart-visual {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- 图 01 · 等级分布 ---------- */
+
+.grade-visual {
+  justify-content: center;
+  gap: 18px;
+  padding-top: 2px;
+}
+
+.grade-spectrum {
+  min-width: 0;
+}
+
+.spectrum-bar {
+  display: flex;
+  width: 100%;
+  height: 28px;
+  overflow: hidden;
+  background: rgba(120, 120, 128, 0.14);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 2px rgba(30, 40, 70, 0.1),
+    0 2px 6px rgba(0, 60, 140, 0.06);
+}
+
+.spectrum-seg {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+  border-right: 2px solid rgba(255, 255, 255, 0.9);
+  transform-origin: left center;
+  animation: spectrum-grow 0.46s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.spectrum-seg:last-child {
+  border-right: 0;
+}
+
+.spectrum-seg--excellent {
+  background: var(--green);
+}
+
+.spectrum-seg--good {
+  background: var(--blue-bright);
+}
+
+.spectrum-seg--pass {
+  background: var(--orange);
+}
+
+.spectrum-seg--fail {
+  background: var(--red);
+}
+
+.spectrum-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--label-3);
+  font-size: 11px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes spectrum-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.grade-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+
+.legend-row {
+  --legend-color: var(--blue-bright);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.legend-row--excellent {
+  --legend-color: var(--green);
+}
+
+.legend-row--good {
+  --legend-color: var(--blue-bright);
+}
+
+.legend-row--pass {
+  --legend-color: var(--orange);
+}
+
+.legend-row--fail {
+  --legend-color: var(--red);
+}
+
+.legend-swatch {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--legend-color);
+}
+
+.legend-name {
+  flex: 0 0 auto;
+  color: var(--label);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.legend-value {
+  margin-left: auto;
+  color: var(--label-2);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-value strong {
+  color: var(--label);
+  font-weight: 700;
+}
+
+.legend-row.is-zero {
+  --legend-color: #c7c7cc;
+}
+
+.legend-row.is-zero .legend-name,
+.legend-row.is-zero .legend-value,
+.legend-row.is-zero .legend-value strong {
+  color: var(--label-3);
+}
+
+/* ---------- 图 02 · 各班平均分对比 ---------- */
+
+.class-visual {
+  gap: 10px;
+}
+
+.cc-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-top: 22px;
+}
+
+.cc-name {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 0;
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cc-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 0;
+}
+
+.cc-track-inner {
+  position: relative;
+  width: calc(100% - 48px);
+  height: 20px;
+}
+
+.cc-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  height: 20px;
+  background-color: var(--blue-bright);
+  background-image: linear-gradient(180deg, #1b8aff 0%, #007aff 48%, #0068dd 100%);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 3px 8px rgba(0, 102, 204, 0.22);
+  transform-origin: left center;
+  animation: cc-bar-grow 0.46s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.cc-value {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  animation: cc-value-in 0.24s ease-out both;
+}
+
+@keyframes cc-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cc-value-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cc-gridlines {
+  position: relative;
+  z-index: 0;
+  margin-right: 48px;
+  pointer-events: none;
+}
+
+.cc-vline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(60, 60, 67, 0.16);
+}
+
+.cc-vline:first-child,
+.cc-vline:last-child {
+  border-left-color: rgba(60, 60, 67, 0.22);
+}
+
+.cc-refline {
+  position: relative;
+  z-index: 2;
+  margin-right: 48px;
+  pointer-events: none;
+}
+
+.cc-ref {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed rgba(58, 58, 60, 0.62);
+}
+
+.cc-ref-label {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f2f2f7;
+  color: var(--label-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(2px);
+}
+
+.cc-ref-label--left {
+  right: 0;
+  left: auto;
+  transform: translateX(-2px);
+}
+
+.cc-axis {
+  position: relative;
+  height: 26px;
+  margin-right: 48px;
+}
+
+.cc-tick {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  color: var(--label-3);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 0;
+  color: var(--label-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.key-line {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+.key-line--bar {
+  width: 16px;
+  height: 8px;
+  background: var(--blue-bright);
+  border-radius: 3px;
+}
+
+.key-line--dash {
+  width: 18px;
+  height: 0;
+  margin-left: 4px;
+  border-top: 1.5px dashed #3a3a3c;
+  opacity: 0.65;
+}
+
+.key-gap {
+  width: 8px;
+}
+
+/* ---------- 图 03 · 分数段分布 ---------- */
+
+.bands-visual {
+  padding-top: 0;
+}
+
+.bands-chart {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 30px 200px 34px;
+  min-width: 0;
+}
+
+.bands-axis-title {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  align-self: start;
+  padding-left: 2px;
+  color: var(--label-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bands-yaxis {
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.bands-ytick {
+  position: absolute;
+  right: 9px;
+  transform: translateY(50%);
+  color: var(--label-3);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bands-plot {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.bands-major-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bands-hline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid #ececf1;
+}
+
+.bands-hline.is-base {
+  border-top: 1.5px solid #d1d1d6;
+}
+
+.bands-columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.band-col {
+  --band-color: var(--orange);
+  position: relative;
+  height: 100%;
+}
+
+.band-col::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(32px, 44%, 52px);
+  transform: translateX(-50%);
+  background: rgba(120, 120, 128, 0.11);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 2px rgba(30, 40, 70, 0.05);
+}
+
+.band-col--below60 {
+  --band-color: var(--red);
+}
+
+.band-col--band60 {
+  --band-color: var(--orange);
+}
+
+.band-col--band70 {
+  --band-color: var(--orange-light);
+}
+
+.band-col--band80 {
+  --band-color: var(--blue-bright);
+}
+
+.band-col--band90 {
+  --band-color: var(--green);
+}
+
+.band-bar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: clamp(28px, 40%, 46px);
+  transform: translateX(-50%);
+  background-color: var(--band-color);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.07) 100%);
+  border-radius: 7px 7px 4px 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 10px rgba(30, 50, 100, 0.12);
+  animation: band-grow 0.46s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.band-count {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  color: var(--label);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes band-grow {
+  from {
+    height: 0;
+  }
+}
+
+.bands-xlabels {
+  display: grid;
+  grid-column: 2;
+  grid-row: 3;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-top: 8px;
+}
+
+.band-xlabel {
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- 页脚口径与引文 ---------- */
+
+.analytics-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 14px 4px 0;
+  border-top: 1px solid var(--separator);
+}
+
+.analytics-quote {
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.analytics-method {
+  max-width: 82ch;
+  color: var(--label-3);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .grade-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .chart-card--distribution,
+  .chart-card--class,
+  .chart-card--bands {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .page--analytics .page-head {
+    margin-bottom: 8px;
+  }
+
+  .scope-bar {
+    margin-bottom: 12px;
+    padding: 6px 12px 6px 7px;
+    font-size: 12.5px;
+    border-radius: 18px;
+  }
+
+  .scope-chip-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+  }
+
+  .analytics-grid {
+    gap: 12px;
+  }
+
+  .chart-card {
+    padding: 16px 16px 17px;
+    border-radius: 18px;
+  }
+
+  .chart-head {
+    margin-bottom: 13px;
+  }
+
+  .chart-title {
+    margin-top: 7px;
+    font-size: 19px;
+  }
+
+  .chart-desc {
+    font-size: 12.5px;
+  }
+
+  .grade-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legend-row {
+    padding: 8px 0;
+  }
+
+  .cc-grid {
+    grid-template-columns: 82px minmax(0, 1fr);
+    column-gap: 9px;
+    padding-top: 22px;
+  }
+
+  .cc-name {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .cc-track {
+    min-height: 40px;
+  }
+
+  .cc-track-inner {
+    width: calc(100% - 44px);
+  }
+
+  .cc-gridlines,
+  .cc-refline,
+  .cc-axis {
+    margin-right: 44px;
+  }
+
+  .cc-value {
+    font-size: 12.5px;
+  }
+
+  .cc-tick {
+    font-size: 10.5px;
+  }
+
+  .cc-ref-label {
+    font-size: 10.5px;
+    padding: 1px 7px;
+  }
+
+  .bands-chart {
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-rows: 28px 188px 32px;
+  }
+
+  .bands-ytick {
+    right: 7px;
+    font-size: 10.5px;
+  }
+
+  .band-count {
+    font-size: 13.5px;
+  }
+
+  .band-xlabel {
+    font-size: 11.5px;
+  }
+
+  .band-col::before {
+    width: clamp(28px, 46%, 46px);
+    border-radius: 7px;
+  }
+
+  .band-bar {
+    width: clamp(24px, 42%, 40px);
+  }
+
+  .chart-key {
+    font-size: 11.5px;
+  }
+
+  .analytics-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .analytics-quote {
+    font-size: 14px;
+  }
+
+  .analytics-method {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 370px) {
+  .band-xlabel {
+    font-size: 11px;
+  }
+}
+
+/* ---------- 减少动效 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .spectrum-seg,
+  .cc-bar,
+  .cc-value,
+  .band-bar {
+    animation: none !important;
+  }
+}
+
+/* 不支持 backdrop-filter 时的降级 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .scope-bar,
+  .chart-card {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+}
